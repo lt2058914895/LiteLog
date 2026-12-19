@@ -22,5 +22,8 @@ DerivedData/
 *.ipa
 *.dSYM
 
+# Xcode 目标必需的配置文件（避免被全局 Info.plist 规则忽略）
+!/LiteLog/LiteLogWidgets/Info.plist
+
 # Pods 第三方库（可选，建议忽略）
 Pods/
