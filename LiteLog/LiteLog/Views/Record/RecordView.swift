@@ -4,6 +4,7 @@ import CoreData
 struct RecordView: View {
     @Environment(\.managedObjectContext) private var context
     @EnvironmentObject private var settingsManager: SettingsManager
+    @EnvironmentObject private var router: AppRouter
 
     @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \UserProfile.id, ascending: true)]) private var userProfile: FetchedResults<UserProfile>
 
@@ -91,7 +92,23 @@ struct RecordView: View {
             }
             .onAppear {
                 viewModel.refresh()
+                openPendingRecordIfNeeded()
             }
+            .onChange(of: router.pendingDestination) { destination in
+                if destination == .recordWeight {
+                    openPendingRecordIfNeeded()
+                }
+            }
+        }
+    }
+
+    private func openPendingRecordIfNeeded() {
+        guard router.pendingDestination == .recordWeight else { return }
+
+        DispatchQueue.main.async {
+            guard router.pendingDestination == .recordWeight else { return }
+            isPresentingAddSheet = true
+            router.consume(.recordWeight)
         }
     }
 

@@ -7,7 +7,10 @@ struct HomeView: View {
 
     @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \UserProfile.id, ascending: true)]) 
     private var userProfile: FetchedResults<UserProfile>
-    @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \WeightRecord.date, ascending: false)]) 
+    @FetchRequest(sortDescriptors: [
+        NSSortDescriptor(keyPath: \WeightRecord.date, ascending: false),
+        NSSortDescriptor(keyPath: \WeightRecord.createdAt, ascending: false)
+    ])
     private var records: FetchedResults<WeightRecord>
 
     @State private var weightInput = ""

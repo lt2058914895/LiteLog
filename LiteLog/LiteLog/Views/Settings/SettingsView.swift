@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(\.managedObjectContext) private var context
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var settingsManager: SettingsManager
+    @EnvironmentObject private var router: AppRouter
     @StateObject private var notificationManager = NotificationManager.shared
     @StateObject private var proStore = ProEntitlementStore.shared
     @StateObject private var iCloudBackupManager = ICloudBackupManager.shared
@@ -81,6 +82,14 @@ struct SettingsView: View {
             .onReceive(NotificationCenter.default.publisher(for: .showProfileEditor)) { _ in
                 showingProfileEditor = true
             }
+            .onAppear {
+                openPendingGoalIfNeeded()
+            }
+            .onChange(of: router.pendingDestination) { destination in
+                if destination == .goal {
+                    openPendingGoalIfNeeded()
+                }
+            }
             .adaptiveSheet(item: $exportURL) { item in
                 ShareSheet(items: [item.url])
             }
@@ -152,6 +161,16 @@ struct SettingsView: View {
                 await proStore.prepare()
                 await iCloudBackupManager.refreshAvailabilityWithRetry()
             }
+        }
+    }
+
+    private func openPendingGoalIfNeeded() {
+        guard router.pendingDestination == .goal else { return }
+
+        DispatchQueue.main.async {
+            guard router.pendingDestination == .goal else { return }
+            showingProfileEditor = true
+            router.consume(.goal)
         }
     }
 

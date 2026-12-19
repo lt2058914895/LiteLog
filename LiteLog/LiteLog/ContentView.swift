@@ -9,18 +9,19 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var selectedTab = 0
+    @EnvironmentObject private var router: AppRouter
 
     var body: some View {
         if UIDevice.current.userInterfaceIdiom == .pad {
-            iPadLayout(selectedTab: $selectedTab)
+            iPadLayout(selectedTab: $router.selectedTab)
         } else {
-            iPhoneLayout(selectedTab: $selectedTab)
+            iPhoneLayout(selectedTab: $router.selectedTab)
         }
     }
 }
 
 struct iPadLayout: View {
+    @EnvironmentObject private var router: AppRouter
     @Binding var selectedTab: Int
 
     var body: some View {
@@ -57,6 +58,7 @@ struct iPadLayout: View {
             switch selectedTab {
             case 0:
                 HomeView()
+                    .id(router.homeNavigationResetToken)
             case 1:
                 StatisticsView()
             case 2:
@@ -91,12 +93,14 @@ struct SidebarButton: View {
 }
 
 struct iPhoneLayout: View {
+    @EnvironmentObject private var router: AppRouter
     @Binding var selectedTab: Int
 
     var body: some View {
         TabView(selection: $selectedTab) {
             LazyTabContent(tab: 0, selectedTab: $selectedTab) {
                 HomeView()
+                    .id(router.homeNavigationResetToken)
             }
                 .tabItem {
                     Label(NSLocalizedString("tab.home", comment: ""), systemImage: "house.fill")
@@ -171,5 +175,6 @@ private struct LazyTabContent<Content: View>: View {
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
         ContentView()
+            .environmentObject(AppRouter())
     }
 }

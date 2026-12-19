@@ -120,7 +120,7 @@ enum GoalDirection: Equatable {
         if target > reference + tolerance {
             return .increase
         }
-        return current < target ? .decrease : .increase
+        return current >= target ? .decrease : .increase
     }
 
     func isAchieved(current: Double, target: Double) -> Bool {
